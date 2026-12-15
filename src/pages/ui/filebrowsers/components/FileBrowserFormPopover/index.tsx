@@ -363,6 +363,7 @@ function FileBrowserFormPopover() {
           </div>
           <StorageSelectForm 
             ref={storageFormRef}
+            allowStoredProviders
             manageBucket={formData.storageMode === "bucket"}
             manageVolume={formData.storageMode === "volume"}
           />

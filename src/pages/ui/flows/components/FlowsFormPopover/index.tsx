@@ -335,6 +335,7 @@ function FlowsFormPopover() {
             <div>
               <StorageSelectForm
                 ref={storageFormRef}
+                allowStoredProviders
               />
             </div>
           </div>

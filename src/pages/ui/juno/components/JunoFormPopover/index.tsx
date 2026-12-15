@@ -379,6 +379,7 @@ return (
             <div>
               <StorageSelectForm 
                 ref={storageFormRef}
+                allowStoredProviders
               />
             </div>
           </div>

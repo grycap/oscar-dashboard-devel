@@ -8,6 +8,8 @@ import CustomSwitch from "../CustomSwitch";
 import WebdavProvider, {WebdavProviderFormRef } from "./components/WebDavProvider";
 import AWSProvider, { AWSProviderFormRef } from "./components/AWSProvider";
 import MinIOProvider, { MinIOProviderFormRef } from "./components/MinIOProvider";
+import StoredProviderSelect from "./components/StoredProviderSelect";
+import { StoredProvider } from "./components/StoredProviderSelect/schema";
 
 export interface StorageConfig {
   bucket: string;
@@ -20,6 +22,7 @@ export interface StorageConfig {
 interface StorageSelectFormProps {
   manageBucket?: boolean;
   manageVolume?: boolean;
+  allowStoredProviders?: boolean;
   ref: React.Ref<StorageSelectFormRef>
 }
 
@@ -39,7 +42,7 @@ export interface StorageProviderFormRef {
   getProviderConfig: () => StorageProviderConfig;
 }
 
-function StorageSelectForm({ manageBucket = true, manageVolume = true, ref }: StorageSelectFormProps) {
+function StorageSelectForm({ manageBucket = true, manageVolume = true, allowStoredProviders = false, ref }: StorageSelectFormProps) {
   const [storageConfig, setStorageConfig] = useState<StorageConfig>({
     bucket: "",
     volume: "",
@@ -61,6 +64,8 @@ function StorageSelectForm({ manageBucket = true, manageVolume = true, ref }: St
   const volumes = useGetVolumes(!newVolume);
   const [addVolume, setAddVolume] = useState(storageConfig.mainStorage === "volume");
   const [addBucket, setAddBucket] = useState(storageConfig.mainStorage === "bucket");
+  const [useStoredProvider, setUseStoredProvider] = useState(false);
+  const [storedProvider, setStoredProvider] = useState<StoredProvider | null>(null);
 
   const isMainStorage = (storageType: "volume" | "bucket") => {
     return storageConfig.mainStorage === storageType;
@@ -83,17 +88,27 @@ function StorageSelectForm({ manageBucket = true, manageVolume = true, ref }: St
   useImperativeHandle(ref, () => {
     return {
       validate() {
-        const storageProviderValid = storageConfig.bucketStorageProvider?.provider !== "minio.default" ? (storageProviderRef.current?.validate()) ?? false : true;
+        const storageProviderValid = useStoredProvider
+          ? !addBucket || storedProvider !== null
+          : storageConfig.bucketStorageProvider?.provider !== "minio.default" ? (storageProviderRef.current?.validate()) ?? false : true;
         const nextErrors = {
           bucket: addBucket && !storageConfig.bucket.trim(),
           volume: addVolume && !storageConfig.volume.trim(),
           volumeSize: newVolume && (!storageConfig.volumeSize || parseInt(storageConfig.volumeSize) < 1),
         };
-        console.log("Validating StorageSelectForm", nextErrors, storageConfig, storageProviderValid);
         setErrors(nextErrors);
         return storageProviderValid && !Object.values(nextErrors).some(Boolean);
       },
       getStorageConfig() {
+        if (useStoredProvider) {
+          if (addBucket && !storedProvider) {
+            throw new Error("Select a valid saved storage provider");
+          }
+          return {
+            ...storageConfig,
+            bucketStorageProvider: storedProvider ?? { provider: "minio.default" },
+          };
+        }
         if (storageConfig.bucketStorageProvider?.provider !== "minio.default" && storageProviderRef.current) {
           return {
             ...storageConfig,
@@ -103,7 +118,7 @@ function StorageSelectForm({ manageBucket = true, manageVolume = true, ref }: St
         return storageConfig;
       },
     };
-  }, [storageConfig, addBucket, addVolume, newVolume]);
+  }, [storageConfig, addBucket, addVolume, newVolume, useStoredProvider, storedProvider]);
 
   useEffect(() => {
     if (manageBucket && !manageVolume) {
@@ -113,10 +128,11 @@ function StorageSelectForm({ manageBucket = true, manageVolume = true, ref }: St
         setAddVolume(false);
       }
     } else if (!manageBucket && manageVolume) {
-      setStorageConfig({ ...storageConfig, mainStorage: "volume" });
+      setStorageConfig({ ...storageConfig, mainStorage: "volume", ...(useStoredProvider ? { bucket: "" } : {}) });
       setAddVolume(true);
       if (addBucket) {
         setAddBucket(false);
+        setStoredProvider(null);
       }
     }
   }, [manageBucket, manageVolume]);
@@ -188,12 +204,26 @@ function StorageSelectForm({ manageBucket = true, manageVolume = true, ref }: St
           <CustomSwitch variant="checkbox" title="Add Bucket" checked={addBucket} onChange={() => {
             const nextAddBucket = !addBucket || storageConfig.mainStorage === "bucket";
             setAddBucket(nextAddBucket);
+            if (!nextAddBucket) setStoredProvider(null);
             !nextAddBucket ? setStorageConfig({ ...storageConfig, bucket: "" }) : null;
           }} />
         </div>
         <hr className="mb-2"/>
         {addBucket && (
         <div>
+          {allowStoredProviders && (
+            <div className="mb-2">
+              <CustomSwitch title="Use saved storage provider" checked={useStoredProvider} onChange={() => {
+                setUseStoredProvider(!useStoredProvider);
+                setStoredProvider(null);
+                setStorageConfig({ ...storageConfig, bucket: "", bucketStorageProvider: { provider: "minio.default" } });
+              }} />
+            </div>
+          )}
+          {useStoredProvider ? (
+            <StoredProviderSelect onChange={setStoredProvider} />
+          ) : (
+          <>
           <div className="mb-2">
             <Label>Storage Provider</Label>
             <Select
@@ -216,8 +246,10 @@ function StorageSelectForm({ manageBucket = true, manageVolume = true, ref }: St
           </div>
 
           {returnStorageProviderComponent()}
+          </>
+          )}
 
-          {storageConfig.bucketStorageProvider?.provider === "minio.default" ? (
+          {!useStoredProvider && storageConfig.bucketStorageProvider?.provider === "minio.default" ? (
             <>
               <CustomSwitch title="New Bucket" checked={newBucket} onChange={() => { setNewBucket(!newBucket); setStorageConfig({ ...storageConfig, bucket: "" }); }} />
               {newBucket? 

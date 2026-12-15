@@ -385,6 +385,7 @@ function TerminalFormPopover() {
           {withStorage && (
           <StorageSelectForm
             ref={storageFormRef}
+            allowStoredProviders
           />
           )}
         </div>
