@@ -3,6 +3,7 @@ import { Label } from "@/components/ui/label";
 import { useImperativeHandle, useState } from "react";
 import { StorageProviderConfig, StorageProviderFormRef } from "../..";
 import { WebdavStorageProvider } from "@/pages/ui/services/models/service";
+import ConnectionCredentials from "../ConnectionCredentials";
 
 export interface WebdavProviderConfig extends StorageProviderConfig {
   provider: "webdav",
@@ -64,11 +65,7 @@ function WebdavProvider({ hostname = "", login = "", password = "", ref }: Webda
   };
 
   return (
-    <details className={`border  rounded-xl bg-slate-50 mt-3 ${errors.hostname || errors.login || errors.password ? "border-red-500" : "border-slate-200"}`}>
-      <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-slate-700">
-        Connection Credentials
-      </summary>
-      <div className="px-4 pb-4">
+    <ConnectionCredentials hasErrors={errors.hostname || errors.login || errors.password}>
         <div>
           <Label>Hostname</Label>
           <Input
@@ -104,8 +101,7 @@ function WebdavProvider({ hostname = "", login = "", password = "", ref }: Webda
             error={errors.password ? "Password is required" : undefined}
           />
         </div>
-      </div>
-    </details>
+    </ConnectionCredentials>
 
   );
 }

@@ -4,6 +4,7 @@ import { useImperativeHandle, useState } from "react";
 import { StorageProviderConfig, StorageProviderFormRef } from "../..";
 import { MinioStorageProvider } from "@/pages/ui/services/models/service";
 import CustomSwitch from "@/components/CustomSwitch";
+import ConnectionCredentials from "../ConnectionCredentials";
 
 export interface MinIOProviderConfig extends StorageProviderConfig {
   provider: "minio",
@@ -32,18 +33,20 @@ function MinIOProvider({ endpoint = "", access_key = "", secret_key = "", region
   });
   
   const [errors, setErrors] = useState({
-    hostname: false,
-    login: false,
-    password: false,
+    endpoint: false,
+    region: false,
+    access_key: false,
+    secret_key: false,
   });
 
   useImperativeHandle(ref, () => {
     return {
       validate() {
         const nextErrors = {
-          hostname: !config.connection.region.trim(),
-          login: !config.connection.access_key.trim(),
-          password: !config.connection.secret_key.trim(),
+          endpoint: !config.connection.endpoint.trim(),
+          region: !config.connection.region.trim(),
+          access_key: !config.connection.access_key.trim(),
+          secret_key: !config.connection.secret_key.trim(),
         };
         setErrors(nextErrors);
         return !Object.values(nextErrors).some(Boolean);
@@ -67,20 +70,16 @@ function MinIOProvider({ endpoint = "", access_key = "", secret_key = "", region
   };
 
   return (
-    <details className={`border  rounded-xl bg-slate-50 mt-3 ${errors.hostname || errors.login || errors.password ? "border-red-500" : "border-slate-200"}`}>
-      <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-slate-700">
-        Connection Credentials
-      </summary>
-      <div className="px-4 pb-4">
+    <ConnectionCredentials hasErrors={Object.values(errors).some(Boolean)}>
         <div>
           <Label>Endpoint</Label>
           <Input
             type="text"
             value={config.connection.endpoint}
             placeholder="Enter endpoint"
-            className={errors.hostname ? "border-red-500 focus:border-red-500" : ""}
+            className={errors.endpoint ? "border-red-500 focus:border-red-500" : ""}
             onChange={(event) => updateConfig("endpoint", event.target.value)}
-            error={errors.hostname ? "Endpoint is required" : undefined}
+            error={errors.endpoint ? "Endpoint is required" : undefined}
           />
         </div>
         <div className="mt-2">
@@ -96,9 +95,9 @@ function MinIOProvider({ endpoint = "", access_key = "", secret_key = "", region
             type="text"
             value={config.connection.region}
             placeholder="Enter region"
-            className={errors.hostname ? "border-red-500 focus:border-red-500" : ""}
+            className={errors.region ? "border-red-500 focus:border-red-500" : ""}
             onChange={(event) => updateConfig("region", event.target.value)}
-            error={errors.hostname ? "Region is required" : undefined}
+            error={errors.region ? "Region is required" : undefined}
           />
         </div>
 
@@ -108,9 +107,9 @@ function MinIOProvider({ endpoint = "", access_key = "", secret_key = "", region
             type="password"
             value={config.connection.access_key}
             placeholder="Enter access key"
-            className={errors.login ? "border-red-500 focus:border-red-500" : ""}
+            className={errors.access_key ? "border-red-500 focus:border-red-500" : ""}
             onChange={(event) => updateConfig("access_key", event.target.value)}
-            error={errors.login ? "Access Key is required" : undefined}
+            error={errors.access_key ? "Access Key is required" : undefined}
           />
         </div>
 
@@ -120,13 +119,12 @@ function MinIOProvider({ endpoint = "", access_key = "", secret_key = "", region
             type="password"
             value={config.connection.secret_key}
             placeholder="Enter secret key"
-            className={errors.password ? "border-red-500 focus:border-red-500" : ""}
+            className={errors.secret_key ? "border-red-500 focus:border-red-500" : ""}
             onChange={(event) => updateConfig("secret_key", event.target.value)}
-            error={errors.password ? "Secret Key is required" : undefined}
+            error={errors.secret_key ? "Secret Key is required" : undefined}
           />
         </div>
-      </div>
-    </details>
+    </ConnectionCredentials>
 
   );
 }
