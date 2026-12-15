@@ -13,6 +13,7 @@ import {
   Globe,
   HardDrive,
   Info,
+  KeyRound,
   LogOut,
   Notebook,
   Route,
@@ -65,6 +66,11 @@ function AppSidebar() {
       title: "Buckets",
       icon: <Database size={20} />,
       path: "/minio",
+    },
+    {
+      title: "Secrets",
+      icon: <KeyRound size={20} />,
+      path: "/secrets",
     },
     {
       title: "Volumes",

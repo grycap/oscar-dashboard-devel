@@ -16,6 +16,7 @@ import RequestButton from "@/components/RequestButton";
 import { fetchFromGitHubOptions, generateReadableName, genRandomString, getAllowedVOs, getStorageProvider, useArrayPorts, usesDNSRoutes } from "@/lib/utils";
 import { errorMessage } from "@/lib/error";
 import StorageSelectForm, { StorageSelectFormRef } from "@/components/StorageSelectForm";
+import InputSecret from "@/components/InputSecret";
 
 
 
@@ -296,17 +297,18 @@ function FlowsFormPopover() {
             </div>
             <div>
               <Label htmlFor="password">Password</Label>
-              <Input
+              <InputSecret
                 id="password"
                 type="password"
+                flex={1}
                 placeholder="Enter admin password"
                 value={formData.password}
                 className={errors.password ? "border-red-500 focus:border-red-500" : ""}
-                onChange={(e) => {
-                  setFormData({ ...formData, password: e.target.value });
+                onValueChange={(value) => {
+                  setFormData({ ...formData, password: value });
                   if (errors.password) setErrors({ ...errors, password: false });
                 }}
-              ></Input>
+              ></InputSecret>
             </div>
             <div>
               <div className="flex flex-row items-center">
@@ -335,6 +337,7 @@ function FlowsFormPopover() {
             <div>
               <StorageSelectForm
                 ref={storageFormRef}
+                allowStoredProviders
               />
             </div>
           </div>

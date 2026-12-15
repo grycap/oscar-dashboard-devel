@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import InputSecret from "@/components/InputSecret";
 import useServicesContext from "@/pages/ui/services/context/ServicesContext";
 import { Plus, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -59,19 +60,20 @@ function EnviromentSecrets() {
             }}
             placeholder="Secret name"
           />
-          <Input
+          <InputSecret
             id={`secret-value-input-${index}`}
             type="password"
             value={variable.value}
             onFocus={(e) => (e.target.type = "text")}
             onBlur={(e) => (e.target.type = "password")}
             style={{ width: 300 }}
-            onChange={(e) => {
+            onValueChange={(value) => {
               const newVariablesArray = [...secretsArray];
-              newVariablesArray[index].value = e.target.value;
+              newVariablesArray[index].value = value;
               setSecretsArray(newVariablesArray);
             }}
             placeholder="Value"
+            title="Press Ctrl+Space to select a secret"
           />
           {secretsArray.length > 0 && (
             <Button

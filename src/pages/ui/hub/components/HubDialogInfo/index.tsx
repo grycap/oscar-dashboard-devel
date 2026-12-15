@@ -255,7 +255,7 @@ function HubDialogInfo( { roCrateServiceDef, services, setIsDeployDialogOpen, is
 
           <div className="flex mt-6">
             <Button
-              className="hover:opacity-90 text-slate-950 dark:bg-emerald-500 dark:text-slate-950 rounded w-full h-8"
+              className="hover:opacity-90 text-white rounded w-full h-8"
               variant={"mainGreen"}
               onClick={() => {setIsDeployDialogOpen(true); setIsInfoOpen(false);}}
             >

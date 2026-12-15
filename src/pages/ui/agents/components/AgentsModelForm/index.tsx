@@ -5,6 +5,7 @@ import { textToLF } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import InputSecret from "@/components/InputSecret";
 
 export interface AgentSkill {
   name: string;
@@ -105,12 +106,13 @@ function AgentsModelForm({ agentServiceType, noCustomSkillFiles = false, noCusto
         </div>
         <div>
           <Label htmlFor="model">Model</Label>
-          <Input
+          <InputSecret
             id="model"
+            flex={1}
             placeholder="Model name (e.g., gpt-3.5-turbo)"
             value={formData.model}
-            onChange={(e) => {
-              setFormData({ ...formData, model: e.target.value });
+            onValueChange={(value) => {
+              setFormData({ ...formData, model: value });
               if (errors.model) setErrors({ ...errors, model: false });
             }}
             error={errors.model ? "Model is required" : undefined}
@@ -119,25 +121,27 @@ function AgentsModelForm({ agentServiceType, noCustomSkillFiles = false, noCusto
       </div>
       <div>
         <Label htmlFor="base-url">OpenAI-compatible base URL</Label>
-        <Input
+        <InputSecret
           id="base-url"
           placeholder="OpenAI-compatible base URL (e.g., https://api.openai.com/v1)"
           value={formData.baseUrl}
+          flex={1}
           error={errors.baseUrl ? "OpenAI base URL is required" : undefined}
-          onChange={(e) => {
-            setFormData({ ...formData, baseUrl: e.target.value });
+          onValueChange={(value) => {
+            setFormData({ ...formData, baseUrl: value });
             if (errors.baseUrl) setErrors({ ...errors, baseUrl: false });
           }}
         />
       </div>
       <div>
-        <Label htmlFor="api-key">API key</Label>
-        <Input
+        <Label htmlFor="api-key">API Key</Label>
+        <InputSecret
           id="api-key"
+          flex={1}
           type="password"
           placeholder="API key (leave empty to configure later)"
           value={formData.apiKey}
-          onChange={(e) => setFormData({ ...formData, apiKey: e.target.value })}
+          onValueChange={(value) => setFormData({ ...formData, apiKey: value })}
         />
       </div>
       {agentServiceType === "on-demand" && (
