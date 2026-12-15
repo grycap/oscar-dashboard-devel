@@ -22,6 +22,7 @@ import Quotas from "@/pages/ui/quotas";
 import UploadFromPresignedURL from "@/pages/UploadFromPresignedURL";
 import MetricsView from "@/pages/ui/metrics";
 import AgentsView from "@/pages/ui/agents";
+import SecretsView from "@/pages/ui/secrets";
 
 function AppRouter() {
   return (
@@ -54,6 +55,7 @@ function AppRouter() {
           <Route path="hub" element={<HubView />} />
           <Route path="quotas" element={<Quotas />} />
           <Route path="agents" element={<AgentsView />} />
+          <Route path="secrets" element={<SecretsView />} />
           
           
         </Route>
