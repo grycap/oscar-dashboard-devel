@@ -19,11 +19,19 @@ import { useAuth } from "@/contexts/AuthContext";
 import AgentsCard from "./components/AgentsCard";
 import AgentsTableActions from "../agents/components/AgentsTableActions";
 
+type HubServiceFilter =
+  | ""
+  | "asynchronous"
+  | "synchronous"
+  | "exposed"
+  | "agents"
+  | "model-serving";
+
 function HubView() {
   const [filteredServices, setFilteredServices] = useState<Record<string, [RoCrateServiceDefinition, Service[]]>>({});
   const [serviceDefinitions, setServiceDefinitions] = useState<Record<string, [RoCrateServiceDefinition, Service[]]>>({});
   const [searchQuery, setSearchQuery] = useState("");
-  const [filter, setFilter] = useState<{serviceType: string}>({serviceType: "" });
+  const [filter, setFilter] = useState<{serviceType: HubServiceFilter}>({serviceType: "" });
   const [isLoading, setIsLoading] = useState(false);
   const [isGridView, setIsGridView] = useState(true);
   const [selectedSource, setSelectedSource] = useState<GitHubSource>(() => getSelectedSource());
@@ -99,15 +107,21 @@ function HubView() {
     } else {
       const filtered = Object.entries(serviceDefinitions).filter(([
         ,
-        [roCrateServiceDef],
+        [roCrateServiceDef, services],
       ]) => {
         const query = searchQuery.toLowerCase();
+        const matchesServiceType =
+          !filter.serviceType ||
+          (filter.serviceType === "agents"
+            ? Boolean(roCrateServiceDef.agentType)
+            : filter.serviceType === "model-serving"
+              ? services.some((service) => Boolean(service.model_serving))
+              : roCrateServiceDef.type.some(
+                  (type) => type === filter.serviceType
+                ));
         return (
           roCrateServiceDef.name.toLowerCase().includes(query) &&
-          (!filter.serviceType ||
-            roCrateServiceDef.type.some(
-              (type) => type === filter.serviceType
-            ))
+          matchesServiceType
         );
       });
       setFilteredServices(Object.fromEntries(filtered));
@@ -178,6 +192,38 @@ function HubView() {
                   htmlFor="exposedServices"
                   style={{ fontSize: 14}}
                 >Exposed services</label>
+              </div>
+              <div className="flex flex-row gap-2 items-center p-2">
+                <Checkbox
+                  id="agentServices"
+                  checked={filter.serviceType === "agents"}
+                  onCheckedChange={(checked) => {
+                    setFilter((prev) => ({
+                      ...prev,
+                      serviceType: checked ? "agents" : "",
+                    }));
+                  }}
+                  style={{ fontSize: 16 }}
+                />
+                <label htmlFor="agentServices" style={{ fontSize: 14 }}>
+                  Agents
+                </label>
+              </div>
+              <div className="flex flex-row gap-2 items-center p-2">
+                <Checkbox
+                  id="modelServingServices"
+                  checked={filter.serviceType === "model-serving"}
+                  onCheckedChange={(checked) => {
+                    setFilter((prev) => ({
+                      ...prev,
+                      serviceType: checked ? "model-serving" : "",
+                    }));
+                  }}
+                  style={{ fontSize: 16 }}
+                />
+                <label htmlFor="modelServingServices" style={{ fontSize: 14 }}>
+                  Model serving
+                </label>
               </div>
             </SelectContent>
           </Select>
