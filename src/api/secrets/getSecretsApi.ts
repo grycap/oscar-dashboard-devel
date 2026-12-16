@@ -21,7 +21,8 @@ export async function getSecretApi(key: string): Promise<string> {
     params: { key },
     responseType: "text",
   });
-  if (headers["content-type"]?.toLowerCase().includes("application/json")) {
+  const contentType = headers["content-type"];
+  if (typeof contentType === "string" && contentType.toLowerCase().includes("application/json")) {
     const value: unknown = JSON.parse(data);
     if (typeof value !== "string") {
       throw new Error("Invalid secret response");
