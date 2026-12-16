@@ -68,14 +68,14 @@ function AppSidebar() {
       path: "/minio",
     },
     {
-      title: "Secrets",
-      icon: <KeyRound size={20} />,
-      path: "/secrets",
-    },
-    {
       title: "Volumes",
       icon: <HardDrive size={20} />,
       path: "/volumes",
+    },
+    {
+      title: "Secrets",
+      icon: <KeyRound size={20} />,
+      path: "/secrets",
     },
     {
       title: "Notebooks",
